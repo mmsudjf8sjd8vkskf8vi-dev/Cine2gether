@@ -164,8 +164,8 @@ function openDetail(id,keep){
     <h2>Ver en</h2>
     <div class="note">Busca la película en la plataforma oficial. Nova Cine no reproduce películas: solo te lleva a la plataforma gratuita, donde puedes revisar si está disponible. Netflix, Prime Video y Disney+ son de paga, por eso aquí no son la opción principal.</div>
     <div style="height:12px"></div>
-    ${links.map(l=>`<a class="watchBtn" href="${l.url}" target="_blank" rel="noopener"><span>${l.name}<small>${l.note}</small></span><span class="go">Ver ›</span></a>`).join('')}
-    <a class="watchBtn" href="https://www.youtube.com/results?search_query=${enc('trailer '+m.title)}" target="_blank" rel="noopener"><span>Tráiler en YouTube<small>Video oficial del tráiler</small></span><span class="go">Ver ›</span></a>`;
+    ${links.map(l=>`<a class="watchBtn" href="${l.url}"><span>${l.name}<small>${l.note}</small></span><span class="go">Ver ›</span></a>`).join('')}
+    <a class="watchBtn" href="https://www.youtube.com/results?search_query=${enc('trailer '+m.title)}"><span>Tráiler en YouTube<small>Video oficial del tráiler</small></span><span class="go">Ver ›</span></a>`;
   d.hidden=false;
   $('#bk').onclick=()=>{d.hidden=true};
   $('#favBtn').onclick=()=>toggleFav(id);
