@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0B0B1A">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<title>Nova Cine</title>
+<style>
+:root{--fg:#fff;--mut:rgba(255,255,255,.6);--acc:#7C5CFF;--acc2:#A78BFA;--bg:#0B0B1A;--card:rgba(255,255,255,.05);--edge:rgba(255,255,255,.09);color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Roboto,sans-serif;overflow-x:hidden}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+button:active{transform:scale(.96)}
+a{color:inherit;text-decoration:none}
+#splash{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#0B0B1A;transition:opacity .6s ease,visibility .6s}
+#splash.hide{opacity:0;visibility:hidden;pointer-events:none}
+.sLogo{width:88px;height:88px;border-radius:26px;display:grid;place-items:center;font-size:44px;color:#fff;background:linear-gradient(135deg,#7C5CFF,#4C1D95);box-shadow:0 16px 40px rgba(124,92,255,.45)}
+.sName{font-size:30px;font-weight:800;letter-spacing:-.5px}
+.sSub{color:var(--mut);font-size:14px}
+#lib{height:100%;overflow-y:auto;padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 160px)}
+h1{font-size:28px;font-weight:750;margin:10px 4px 6px;letter-spacing:-.5px}
+.subhead{color:var(--mut);font-size:14px;margin:0 4px 14px}
+h2{font-size:12px;font-weight:700;letter-spacing:1.8px;text-transform:uppercase;color:rgba(255,255,255,.55);margin:28px 4px 10px}
+.searchWrap{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.06);border:1px solid var(--edge);border-radius:999px;padding:0 10px 0 16px;margin-bottom:12px}
+.searchWrap:focus-within{border-color:rgba(124,92,255,.6);box-shadow:0 0 0 3px rgba(124,92,255,.18)}
+.search{-webkit-appearance:none;appearance:none;width:100%;border:0;background:none;color:var(--fg);padding:12px 8px 12px 0;font-size:17px;outline:none}
+.search::placeholder{color:var(--mut)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:4px 2px 8px}
+.chip{padding:8px 14px;border-radius:999px;font-size:13px;font-weight:600;background:rgba(255,255,255,.06);border:1px solid var(--edge);color:#fff}
+.chip.on{background:var(--acc);border-color:var(--acc)}
+.hero{border-radius:22px;padding:20px 18px;margin:14px 2px 6px;background:linear-gradient(135deg,#7C5CFF,#4C1D95 60%,#1E1B4B);cursor:pointer;box-shadow:0 16px 36px rgba(0,0,0,.45)}
+.hero small{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.75)}
+.hero b{display:block;font-size:24px;font-weight:750;margin:6px 0 4px;letter-spacing:-.4px}
+.hero span{font-size:14px;color:rgba(255,255,255,.8)}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.card{background:var(--card);border:1px solid var(--edge);border-radius:18px;overflow:hidden;cursor:pointer;text-align:left;padding:0}
+.poster{height:150px;display:grid;place-items:center;font-size:56px;font-weight:800;color:rgba(255,255,255,.92);position:relative}
+.poster .init{font-size:64px}
+.poster .rate{position:absolute;top:8px;right:8px;background:rgba(0,0,0,.55);backdrop-filter:blur(8px);border-radius:999px;padding:4px 9px;font-size:12px;font-weight:700}
+.card .t{padding:10px 12px 12px}
+.card .t b{display:block;font-size:15px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .t span{display:block;font-size:13px;color:var(--mut);margin-top:3px}
+.row{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:18px;cursor:pointer;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);margin-bottom:8px}
+.row .art{width:52px;height:64px;border-radius:12px;flex:none;display:grid;place-items:center;font-size:24px;font-weight:800;color:#fff}
+.row .t{flex:1;min-width:0}
+.row .t b{display:block;font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .t span{display:block;font-size:13px;color:var(--mut);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.empty{text-align:center;color:var(--mut);padding:60px 16px;line-height:1.6}
+.count{color:var(--mut);font-size:13px;padding:4px}
+.note{background:rgba(124,92,255,.1);border:1px solid rgba(124,92,255,.3);border-radius:16px;padding:14px;margin-top:12px;font-size:14px;line-height:1.55;color:rgba(255,255,255,.85)}
+#tabs{position:fixed;left:0;right:0;bottom:0;height:calc(68px + env(safe-area-inset-bottom));padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:rgba(14,14,24,.94);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:1px solid rgba(255,255,255,.07);display:flex;z-index:11;box-shadow:0 -8px 24px rgba(0,0,0,.4)}
+#tabs button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:10px;font-weight:600;color:var(--mut);position:relative;border-radius:16px;margin:2px}
+#tabs button svg{width:24px;height:24px}
+#tabs button.on{background:rgba(124,92,255,.13);color:var(--acc2)}
+#tabs button.on::after{content:'';position:absolute;bottom:2px;left:50%;transform:translateX(-50%);width:4px;height:4px;border-radius:50%;background:var(--acc)}
+#detail{position:fixed;inset:0;z-index:50;background:#0B0B1A;overflow-y:auto;padding:calc(env(safe-area-inset-top) + 12px) 20px calc(env(safe-area-inset-bottom) + 40px)}
+#detail .dPoster{height:280px;border-radius:24px;display:grid;place-items:center;position:relative;margin-top:8px}
+#detail .dPoster .init{font-size:110px;font-weight:800;color:rgba(255,255,255,.9)}
+#detail .dPoster .rate{position:absolute;top:12px;right:12px;background:rgba(0,0,0,.55);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700}
+#detail h1{font-size:26px;margin:18px 0 4px}
+#detail .meta{color:var(--mut);font-size:14px}
+#detail p{font-size:16px;line-height:1.6;color:rgba(255,255,255,.88)}
+.watchBtn{display:flex;align-items:center;justify-content:space-between;width:100%;padding:14px 16px;border-radius:16px;background:rgba(255,255,255,.06);border:1px solid var(--edge);margin-bottom:10px;font-size:15px;font-weight:600}
+.watchBtn small{display:block;font-size:12px;color:var(--mut);font-weight:400;margin-top:2px}
+.watchBtn .go{color:var(--acc2);font-weight:700}
+.favBtn{width:100%;padding:14px;border-radius:999px;background:var(--acc);color:#fff;font-size:16px;font-weight:700;margin:8px 0 16px}
+.favBtn.off{background:rgba(255,255,255,.08)}
+.back{color:var(--acc2);font-size:16px;font-weight:600;display:flex;align-items:center;gap:4px;margin:4px 0 8px;background:rgba(255,255,255,.06);border:1px solid var(--edge);border-radius:999px;padding:10px 16px;width:max-content}
+.stats{display:flex;gap:10px;margin-top:12px}
+.stat{flex:1;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);border-radius:18px;padding:14px 12px;text-align:center}
+.stat b{display:block;font-size:22px;font-weight:750}
+.stat span{font-size:12px;color:var(--mut)}
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 90px);transform:translateX(-50%) translateY(20px);background:rgba(30,30,40,.95);border:1px solid rgba(255,255,255,.12);color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:.3s;z-index:60;max-width:90vw;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%)}
+</style>
+</head>
+<body>
+<div id="splash"><div class="sLogo">✦</div><div class="sName">Nova Cine</div><div class="sSub">Películas gratis, en un solo lugar</div></div>
+<div id="lib"></div>
+<nav id="tabs">
+  <button data-t="home" class="on"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3z"/></svg>Inicio</button>
+  <button data-t="search"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 10-.7.7l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0A4.5 4.5 0 1114 9.5 4.5 4.5 0 019.5 14z"/></svg>Buscar</button>
+  <button data-t="favs"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-8-4.8-10-9.3C.5 8 2.5 4.5 6 4.5c2 0 3.5 1.2 4.5 2.6.3.4.7.4 1 0C12.5 5.7 14 4.5 16 4.5c3.5 0 5.5 3.5 4 7.2C20 16.2 12 21 12 21z"/></svg>Favoritos</button>
+  <button data-t="profile"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12a5 5 0 100-10 5 5 0 000 10zm0 2c-3.34 0-10 1.67-10 5v3h20v-3c0-3.33-6.66-5-10-5z"/></svg>Perfil</button>
+</nav>
+<div id="detail" hidden></div>
+<div id="toast"></div>
+<script>
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const enc=s=>encodeURIComponent(s);
+let toastT=null;
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2200)}
+
+const MOVIES=[
+{id:1,title:'El Padrino',year:1972,genre:'Drama',rating:9.2,grad:'linear-gradient(135deg,#1F2937,#0F172A)',syn:'La familia Corleone, una de las más poderosas de Nueva York, pasa el mando de su imperio a su hijo menor, Michael.'},
+{id:2,title:'Titanic',year:1997,genre:'Drama',rating:7.9,grad:'linear-gradient(135deg,#0E7490,#1E3A8A)',syn:'Un artista pobre y una joven de familia rica se enamoran a bordo del Titanic, en su viaje inaugural.'},
+{id:3,title:'Forrest Gump',year:1994,genre:'Drama',rating:8.8,grad:'linear-gradient(135deg,#65A30D,#166534)',syn:'Forrest, un hombre de gran corazón, vive sin proponérselo los momentos más importantes de la historia de Estados Unidos.'},
+{id:4,title:'Gladiador',year:2000,genre:'Acción',rating:8.5,grad:'linear-gradient(135deg,#B45309,#7C2D12)',syn:'El general Máximo es traicionado y vendido como esclavo. Como gladiador, busca venganza en la arena de Roma.'},
+{id:5,title:'El Señor de los Anillos: La Comunidad del Anillo',year:2001,genre:'Ciencia ficción',rating:8.9,grad:'linear-gradient(135deg,#065F46,#022C22)',syn:'Frodo Bolsón emprende un viaje para destruir el Anillo Único, acompañado por una comunidad de héroes.'},
+{id:6,title:'Matrix',year:1999,genre:'Ciencia ficción',rating:8.7,grad:'linear-gradient(135deg,#15803D,#052E16)',syn:'Neo descubre que la realidad que conoce es una simulación creada por las máquinas.'},
+{id:7,title:'Jurassic Park',year:1993,genre:'Ciencia ficción',rating:8.2,grad:'linear-gradient(135deg,#166534,#14532D)',syn:'Un parque con dinosaurios clonados se sale de control durante su primera visita.'},
+{id:8,title:'Toy Story',year:1995,genre:'Animación',rating:8.3,grad:'linear-gradient(135deg,#2563EB,#1E3A8A)',syn:'Woody y Buzz Lightyear, los juguetes favoritos de Andy, viven una gran aventura cuando se pierden.'},
+{id:9,title:'Shrek',year:2001,genre:'Animación',rating:7.9,grad:'linear-gradient(135deg,#4D7C0F,#365314)',syn:'Un ogro gruñón y un burro parlanchín van a rescatar a la princesa Fiona para recuperar el pantano de Shrek.'},
+{id:10,title:'Coco',year:2017,genre:'Animación',rating:8.4,grad:'linear-gradient(135deg,#C2410C,#7C2D12)',syn:'Miguel viaja a la Tierra de los Muertos para descubrir la historia de su familia y cumplir su sueño de ser músico.'},
+{id:11,title:'Up: Una aventura de altura',year:2009,genre:'Animación',rating:8.3,grad:'linear-gradient(135deg,#0284C7,#0C4A6E)',syn:'Carl, un viudo de 78 años, ata miles de globos a su casa y vuela hasta Sudamérica con un niño explorador.'},
+{id:12,title:'El Rey León',year:1994,genre:'Animación',rating:8.5,grad:'linear-gradient(135deg,#D97706,#92400E)',syn:'Simba, un cachorro de león, debe reclamar su lugar como rey tras la muerte de su padre, Mufasa.'},
+{id:13,title:'Harry Potter y la piedra filosofal',year:2001,genre:'Ciencia ficción',rating:7.6,grad:'linear-gradient(135deg,#6D28D9,#4C1D95)',syn:'Harry descubre que es mago y empieza su primer año en Hogwarts, donde busca la piedra filosofal.'},
+{id:14,title:'Star Wars: Una nueva esperanza',year:1977,genre:'Ciencia ficción',rating:8.6,grad:'linear-gradient(135deg,#111827,#000000)',syn:'Luke Skywalker se une a la Rebelión para rescatar a la princesa Leia y luchar contra el Imperio.'},
+{id:15,title:'Avengers: Endgame',year:2019,genre:'Acción',rating:8.4,grad:'linear-gradient(135deg,#7F1D1D,#450A0A)',syn:'Los Vengadores se reúnen una última vez para deshacer lo que hizo Thanos y salvar al universo.'},
+{id:16,title:'Joker',year:2019,genre:'Drama',rating:8.4,grad:'linear-gradient(135deg,#334155,#0F172A)',syn:'Arthur Fleck, un comediante fracasado, se convierte en el Joker en una ciudad que lo ignora.'},
+{id:17,title:'Parásitos',year:2019,genre:'Drama',rating:8.5,grad:'linear-gradient(135deg,#0F766E,#134E4A)',syn:'Una familia pobre se infiltra poco a poco en la vida de una familia rica, con consecuencias inesperadas.'},
+{id:18,title:'Interestelar',year:2014,genre:'Ciencia ficción',rating:8.7,grad:'linear-gradient(135deg,#1E40AF,#172554)',syn:'Un grupo de astronautas viaja por un agujero de gusano buscando un nuevo hogar para la humanidad.'},
+{id:19,title:'El origen (Inception)',year:2010,genre:'Ciencia ficción',rating:8.8,grad:'linear-gradient(135deg,#155E75,#164E63)',syn:'Un ladrón que roba secretos de los sueños recibe un último trabajo: sembrar una idea en la mente de alguien.'},
+{id:20,title:'Batman: El caballero de la noche',year:2008,genre:'Acción',rating:9.0,grad:'linear-gradient(135deg,#1F2937,#111827)',syn:'Batman enfrenta al Joker, un criminal que quiere sumir a Ciudad Gótica en el caos.'},
+{id:21,title:'Spider-Man: Sin camino a casa',year:2021,genre:'Acción',rating:8.2,grad:'linear-gradient(135deg,#B91C1C,#7F1D1D)',syn:'Peter Parker pide ayuda al Doctor Strange y abre las puertas del multiverso.'},
+{id:22,title:'Terror en Silent Hill',year:2006,genre:'Terror',rating:6.5,grad:'linear-gradient(135deg,#3F3F46,#18181B)',syn:'Una madre busca a su hija perdida en un pueblo abandonado cubierto de niebla.'},
+{id:23,title:'El exorcista',year:1973,genre:'Terror',rating:8.1,grad:'linear-gradient(135deg,#292524,#0C0A09)',syn:'Una niña es poseída por una fuerza maligna y su madre busca ayuda de dos sacerdotes.'},
+{id:24,title:'Superbad (Súper cool)',year:2007,genre:'Comedia',rating:7.6,grad:'linear-gradient(135deg,#DB2777,#831843)',syn:'Dos amigos de preparatoria intentan conseguir alcohol para la fiesta del año antes de graduarse.'}
+];
+
+const GENRES=['Todos','Acción','Comedia','Drama','Terror','Animación','Ciencia ficción'];
+let view={t:'home'}, filter='', genre='Todos';
+let favs=[];
+try{favs=JSON.parse(localStorage.getItem('nova-cine-fav')||'[]')||[]}catch(e){favs=[]}
+const saveFav=()=>{try{localStorage.setItem('nova-cine-fav',JSON.stringify(favs))}catch(e){}};
+const isFav=id=>favs.includes(id);
+function toggleFav(id){const i=favs.indexOf(id);if(i>=0){favs.splice(i,1);toast('Quitado de favoritos')}else{favs.push(id);toast('Añadido a favoritos')}saveFav();if(view.t==='favs')render();const d=$('#detail');if(d&&!d.hidden)openDetail(id,true)}
+
+function watchLinks(m){
+  const q=enc(m.title);
+  return [
+    {name:'Tubi',note:'Gratis con anuncios',url:'https://tubitv.com/search/'+q},
+    {name:'Pluto TV',note:'Gratis con anuncios',url:'https://pluto.tv/search?query='+q},
+    {name:'ViX',note:'Gratis con anuncios',url:'https://www.vix.com/es/search?q='+q},
+    {name:'Plex',note:'Gratis con anuncios',url:'https://watch.plex.tv/search/?query='+q},
+    {name:'YouTube',note:'Busca la película gratis',url:'https://www.youtube.com/results?search_query='+q+'+pelicula+gratis'},
+    {name:'Roku Channel',note:'Gratis con anuncios',url:'https://therokuchannel.roku.com/search?query='+q}
+  ];
+}
+function card(m){
+  return `<button class="card" data-id="${m.id}"><div class="poster" style="background:${m.grad}"><span class="init">${esc(m.title[0])}</span><span class="rate">★ ${m.rating.toFixed(1)}</span></div><div class="t"><b>${esc(m.title)}</b><span>${m.year} • ${esc(m.genre)}</span></div></button>`;
+}
+function row(m){
+  return `<div class="row" data-id="${m.id}"><div class="art" style="background:${m.grad}">${esc(m.title[0])}</div><div class="t"><b>${esc(m.title)}</b><span>${m.year} • ${esc(m.genre)} • ★ ${m.rating.toFixed(1)}</span></div></div>`;
+}
+function bindCards(){
+  $$('#lib [data-id]').forEach(el=>el.onclick=()=>openDetail(+el.dataset.id));
+}
+function openDetail(id,keep){
+  const m=MOVIES.find(x=>x.id===id);if(!m)return;
+  const links=watchLinks(m);
+  const d=$('#detail');
+  d.innerHTML=`<button class="back" id="bk">‹ Volver</button>
+    <div class="dPoster" style="background:${m.grad}"><span class="init">${esc(m.title[0])}</span><span class="rate">★ ${m.rating.toFixed(1)}</span></div>
+    <h1>${esc(m.title)}</h1>
+    <div class="meta">${m.year} • ${esc(m.genre)} • ★ ${m.rating.toFixed(1)}</div>
+    <p>${esc(m.syn)}</p>
+    <button class="favBtn ${isFav(id)?'':'off'}" id="favBtn">${isFav(id)?'♥ En favoritos':'♡ Añadir a favoritos'}</button>
+    <h2>Ver en</h2>
+    <div class="note">Busca la película en la plataforma oficial. Nova Cine no reproduce películas: solo te lleva a la plataforma gratuita, donde puedes revisar si está disponible. Netflix, Prime Video y Disney+ son de paga, por eso aquí no son la opción principal.</div>
+    <div style="height:12px"></div>
+    ${links.map(l=>`<a class="watchBtn" href="${l.url}" target="_blank" rel="noopener"><span>${l.name}<small>${l.note}</small></span><span class="go">Ver ›</span></a>`).join('')}
+    <a class="watchBtn" href="https://www.youtube.com/results?search_query=${enc('trailer '+m.title)}" target="_blank" rel="noopener"><span>Tráiler en YouTube<small>Video oficial del tráiler</small></span><span class="go">Ver ›</span></a>`;
+  d.hidden=false;
+  $('#bk').onclick=()=>{d.hidden=true};
+  $('#favBtn').onclick=()=>toggleFav(id);
+}
+function render(){
+  const lib=$('#lib');
+  $$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===view.t));
+  if(view.t==='home'){
+    const pop=MOVIES.slice(0,6), free=MOVIES.slice(6,18);
+    const feat=MOVIES[17];
+    lib.innerHTML=`<h1>Nova Cine</h1><p class="subhead">Películas gratis, en un solo lugar</p>
+      <div class="hero" data-id="${feat.id}"><small>Destacada • Gratis ahora</small><b>${esc(feat.title)}</b><span>${feat.year} • ${esc(feat.genre)} • ★ ${feat.rating.toFixed(1)}</span></div>
+      <h2>Populares</h2><div class="grid">${pop.map(card).join('')}</div>
+      <h2>Gratis ahora</h2><div class="grid">${free.map(card).join('')}</div>
+      <div class="note">Solo plataformas gratuitas y oficiales: Tubi, Pluto TV, ViX, Plex, YouTube y Roku Channel. Netflix, Prime Video y Disney+ son de paga.</div>`;
+  } else if(view.t==='search'){
+    lib.innerHTML=`<h1>Buscar</h1>
+      <div class="searchWrap"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 10-.7.7l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0A4.5 4.5 0 1114 9.5 4.5 4.5 0 019.5 14z"/></svg><input class="search" id="f" placeholder="Buscar película" value="${esc(filter)}"></div>
+      <div class="chips">${GENRES.map(g=>`<button class="chip ${genre===g?'on':''}" data-g="${g}">${g}</button>`).join('')}</div>
+      <div id="results"></div>`;
+    const f=$('#f');
+    f.addEventListener('input',()=>{filter=f.value.toLowerCase();renderResults()});
+    $$('#lib .chip').forEach(c=>c.onclick=()=>{genre=c.dataset.g;render()});
+    renderResults();
+  } else if(view.t==='favs'){
+    const list=MOVIES.filter(m=>favs.includes(m.id));
+    lib.innerHTML=`<h1>Favoritos</h1><p class="subhead">Tus películas guardadas</p>
+      ${list.length?list.map(row).join(''):'<div class="empty"><div style="font-size:48px">♥</div>Todavía no tienes favoritas.<br>Toca el corazón de una película para guardarla aquí.</div>'}`;
+  } else if(view.t==='profile'){
+    lib.innerHTML=`<h1>Perfil</h1>
+      <div class="row"><div class="art" style="background:linear-gradient(135deg,#7C5CFF,#4C1D95)">✦</div><div class="t"><b>Nova Cine</b><span>Versión 1.0</span></div></div>
+      <h2>Tu cine</h2>
+      <div class="stats"><div class="stat"><b>${MOVIES.length}</b><span>Películas</span></div><div class="stat"><b>${favs.length}</b><span>Favoritas</span></div></div>
+      <div class="note">Nova Cine es un catálogo: no reproduce películas ni guarda copias. Solo te lleva a las plataformas oficiales gratuitas (Tubi, Pluto TV, ViX, Plex, YouTube y Roku Channel) para que veas la película ahí, si está disponible.</div>`;
+  }
+  bindCards();
+}
+function renderResults(){
+  const el=$('#results');if(!el)return;
+  const list=MOVIES.filter(m=>(genre==='Todos'||m.genre===genre)&&(!filter||(m.title+' '+m.genre).toLowerCase().includes(filter)));
+  el.innerHTML=list.length?list.map(row).join(''):'<div class="empty">No encontré películas con ese nombre o género.</div>';
+  $$('#results [data-id]').forEach(r=>r.onclick=()=>openDetail(+r.dataset.id));
+}
+$$('#tabs button').forEach(b=>b.onclick=()=>{view={t:b.dataset.t};$('#detail').hidden=true;render()});
+render();
+setTimeout(()=>{const sp=$('#splash');if(sp)sp.classList.add('hide')},1100);
+</script>
+</body>
+</html>
